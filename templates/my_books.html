@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📖 My Borrowed Books</h2>
+<table class="table table-bordered">
+  <tr>
+    <th>Title</th><th>Author</th><th>Borrow Date</th><th>Status</th><th>Action</th>
+  </tr>
+  {% for record in records %}
+  <tr>
+    <td>{{ record.title }}</td>
+    <td>{{ record.author }}</td>
+    <td>{{ record.borrow_date }}</td>
+    <td>
+      {% if record.return_date %}
+        ✅ Returned on {{ record.return_date }}
+      {% else %}
+        ⏳ Borrowed
+      {% endif %}
+    </td>
+    <td>
+      {% if not record.return_date %}
+        <a href="{{ url_for('return_book', record_id=record.id) }}" class="btn btn-warning btn-sm">Return</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

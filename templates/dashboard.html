@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+{% if role == 'admin' %}
+  <a href="{{ url_for('add_book') }}" class="btn btn-success mb-3">+ Add Book</a>
+{% else %}
+  <a href="{{ url_for('my_books') }}" class="btn btn-info mb-3">📖 My Books</a>
+{% endif %}
+<a href="{{ url_for('logout') }}" class="btn btn-danger mb-3">Logout</a>
+
+<input type="text" id="searchBox" class="form-control mb-3" placeholder="Search books...">
+
+<table class="table table-bordered" id="bookTable">
+  <tr>
+    <th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Copies</th><th>Actions</th>
+  </tr>
+  {% for book in books %}
+  <tr>
+    <td>{{ book[0] }}</td>
+    <td>{{ book[1] }}</td>
+    <td>{{ book[2] }}</td>
+    <td>{{ book[3] }}</td>
+    <td>{{ book[4] }}</td>
+    <td>
+      {% if role == 'admin' %}
+        <a href="{{ url_for('delete_book', book_id=book[0]) }}" class="btn btn-danger btn-sm">Delete</a>
+      {% else %}
+        {% if book[4] > 0 %}
+          <a href="{{ url_for('borrow_book', book_id=book[0]) }}" class="btn btn-primary btn-sm">Borrow</a>
+        {% else %}
+          <span class="badge bg-secondary">Not Available</span>
+        {% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<script>
+  document.getElementById('searchBox').addEventListener('keyup', function() {
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#bookTable tr");
+    rows.forEach((row, index) => {
+      if (index === 0) return;
+      let text = row.innerText.toLowerCase();
+      row.style.display = text.includes(value) ? "" : "none";
+    });
+  });
+</script>
+{% endblock %}
